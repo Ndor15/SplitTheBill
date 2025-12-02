@@ -39,43 +39,52 @@ module.exports = async (req, res) => {
       });
     }
 
-    // Création d'un produit Stripe pour ce paiement
-    const product = await stripe.products.create({
-      name: description || 'Part d\'addition',
-      description: `Paiement de ${(amount_cents / 100).toFixed(2)}€`,
-    });
+    // Création d'un produit Stripe sur le compte Connect
+    const product = await stripe.products.create(
+      {
+        name: description || 'Part d\'addition',
+        description: `Paiement de ${(amount_cents / 100).toFixed(2)}€`,
+      },
+      {
+        stripeAccount: connect_account_id, // Créer sur le compte Connect
+      }
+    );
 
     // Création d'un prix pour ce produit
-    const price = await stripe.prices.create({
-      product: product.id,
-      unit_amount: amount_cents,
-      currency: 'eur',
-    });
+    const price = await stripe.prices.create(
+      {
+        product: product.id,
+        unit_amount: amount_cents,
+        currency: 'eur',
+      },
+      {
+        stripeAccount: connect_account_id,
+      }
+    );
 
-    // Création du Payment Link avec transfert vers le compte Connect
-    const paymentLink = await stripe.paymentLinks.create({
-      line_items: [
-        {
-          price: price.id,
-          quantity: 1,
-        },
-      ],
-      // Configuration pour transférer l'argent au compte Connect
-      application_fee_amount: Math.floor(amount_cents * 0.01), // 1% de frais d'app (optionnel)
-      on_behalf_of: connect_account_id,
-      transfer_data: {
-        destination: connect_account_id,
-      },
-      // Support des moyens de paiement modernes
-      payment_method_types: ['card', 'link'],
-      // Message de succès
-      after_completion: {
-        type: 'hosted_confirmation',
-        hosted_confirmation: {
-          custom_message: 'Merci ! Votre paiement a bien été reçu. 🎉',
+    // Création du Payment Link directement sur le compte Connect
+    const paymentLink = await stripe.paymentLinks.create(
+      {
+        line_items: [
+          {
+            price: price.id,
+            quantity: 1,
+          },
+        ],
+        // Support des moyens de paiement modernes
+        payment_method_types: ['card'],
+        // Message de succès
+        after_completion: {
+          type: 'hosted_confirmation',
+          hosted_confirmation: {
+            custom_message: 'Merci ! Ton paiement a bien été reçu 🎉',
+          },
         },
       },
-    });
+      {
+        stripeAccount: connect_account_id, // Payment Link sur le compte Connect
+      }
+    );
 
     return res.status(200).json({
       url: paymentLink.url,
