@@ -2,7 +2,7 @@
 class AppConfig {
   // URL du backend Vercel
   // ⚠️ Remplacez cette URL par celle de votre déploiement Vercel
-  static const String backendUrl = "https://app-backend-hja8vrwxr-nils-projects-63fadea2.vercel.app";
+  static const String backendUrl = "https://split-the-bill-14gbnr8i7-nils-projects-63fadea2.vercel.app";
 
   // Endpoints API
   static const String createAccountEndpoint = "/api/create_stripe_account";
