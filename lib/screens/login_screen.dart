@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:url_launcher/url_launcher.dart';
 import 'create_bill_screen.dart';
+import '../config.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -20,7 +21,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> createStripeAccount() async {
     setState(() => loading = true);
 
-    final url = Uri.parse("https://app-backend-hja8vrwxr-nils-projects-63fadea2.vercel.app/api/create_stripe_account");
+    final url = Uri.parse(AppConfig.createAccountUrl);
 
 
     final res = await http.post(

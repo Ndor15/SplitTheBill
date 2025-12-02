@@ -3,6 +3,8 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 
 import 'share_screen.dart';
+import 'balance_screen.dart';
+import '../config.dart';
 
 class CreateBillScreen extends StatefulWidget {
   final String name;
@@ -33,7 +35,7 @@ class _CreateBillScreenState extends State<CreateBillScreen> {
 
     setState(() => loading = true);
 
-    final url = Uri.parse("https://app-backend-hja8vrwxr-nils-projects-63fadea2.vercel.app/api/create_payment_link"); // change later
+    final url = Uri.parse(AppConfig.createPaymentLinkUrl);
 
     final res = await http.post(
       url,
@@ -59,6 +61,8 @@ class _CreateBillScreenState extends State<CreateBillScreen> {
             part: part,
             people: people,
             total: total,
+            name: widget.name,
+            connectAccountId: widget.connectAccountId,
           ),
         ),
       );
@@ -74,6 +78,23 @@ class _CreateBillScreenState extends State<CreateBillScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text("Bonjour ${widget.name}"),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.account_balance_wallet),
+            tooltip: "Voir ma balance",
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => BalanceScreen(
+                    name: widget.name,
+                    connectAccountId: widget.connectAccountId,
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(28),
